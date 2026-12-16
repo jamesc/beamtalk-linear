@@ -42,21 +42,20 @@ typed Value subclass: Issue
       n :: Integer -> n;
       _ -> nil
     ]
-    self
-      new: #{
-        #id => id,
-        #identifier => identifier,
-        #title => title,
-        #description => description,
-        #priority => priority,
-        #state => state,
-        #branchName => branchName,
-        #url => url,
-        #labels => (self labelsFromNode: labelsObj),
-        #blockedBy => (self blockersFromNode: relationsObj),
-        #createdAt => createdAt,
-        #updatedAt => updatedAt
-      }
+    self new: #{
+      #id => id,
+      #identifier => identifier,
+      #title => title,
+      #description => description,
+      #priority => priority,
+      #state => state,
+      #branchName => branchName,
+      #url => url,
+      #labels => (self labelsFromNode: labelsObj),
+      #blockedBy => (self blockersFromNode: relationsObj),
+      #createdAt => createdAt,
+      #updatedAt => updatedAt
+    }
 
   class labelsFromNode: labelsObj :: Dictionary | Nil -> List(String) =>
     labelsObj isNil ifTrue: [^#()]
