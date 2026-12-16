@@ -13,12 +13,11 @@ TestCase subclass: LinearClientTest
     self assert: client projectSlug equals: ""
 
   testNewWithOpts =>
-    client := LinearClient
-      new: #{
-        #endpoint => "https://custom.api/graphql",
-        #apiKey => "lin_test_key",
-        #projectSlug => "my-proj"
-      }
+    client := LinearClient new: #{
+      #endpoint => "https://custom.api/graphql",
+      #apiKey => "lin_test_key",
+      #projectSlug => "my-proj"
+    }
     self assert: client endpoint equals: "https://custom.api/graphql"
     self assert: client apiKey equals: "lin_test_key"
     self assert: client projectSlug equals: "my-proj"
@@ -51,7 +50,9 @@ TestCase subclass: LinearClientTest
 
   testGraphqlResultMissingData =>
     client := LinearClient new
-    self assert: (LinearClient errorKind: (client graphqlResult: #{})) equals: "unknown_payload"
+    self
+      assert: (LinearClient errorKind: (client graphqlResult: #{}))
+      equals: "unknown_payload"
     self
       assert: (LinearClient errorKind: (client graphqlResult: #{"data" => nil}))
       equals: "unknown_payload"
@@ -77,14 +78,13 @@ TestCase subclass: LinearClientTest
     self assert: (LinearClient issuesFromTerminalData: #{"issues" => #{"nodes" => #()}}) equals: #()
 
   testIssuesFromTerminalDataMapsNodes =>
-    issues := LinearClient
-      issuesFromTerminalData: #{
-        "issues" => #{
-          "nodes" => #(
-            #{"id" => "i1", "identifier" => "BT-1", "title" => "T", "state" => #{"name" => "Done"}}
-          )
-        }
+    issues := LinearClient issuesFromTerminalData: #{
+      "issues" => #{
+        "nodes" => #(
+          #{"id" => "i1", "identifier" => "BT-1", "title" => "T", "state" => #{"name" => "Done"}}
+        )
       }
+    }
     self assert: issues size equals: 1
     self assert: issues first identifier equals: "BT-1"
 
@@ -96,8 +96,10 @@ TestCase subclass: LinearClientTest
   // records it as a String across the BT-4170 flip.
   testParseResponseApiStatusConvertsBinaryBody =>
     client := LinearClient new
-    resp := HTTPResponse
-      new: #{#status => 500, #body => Binary fromBytes: #(69, 114, 114, 111, 114)}
+    resp := HTTPResponse new: #{
+      #status => 500,
+      #body => Binary fromBytes: #(69, 114, 114, 111, 114)
+    }
     result := client parseResponse: resp
     self assert: result isError
     err := result error
@@ -211,14 +213,13 @@ TestCase subclass: LinearClientTest
     // GraphQL sends `null` for an unset field: a present nil binds nil (an
     // optional key's default only replaces a missing key), and a null
     // `state`, `labels` or `inverseRelations` reads like an absent one.
-    issue := Issue
-      fromNode: #{
-        "id" => "x",
-        "description" => nil,
-        "state" => nil,
-        "labels" => nil,
-        "inverseRelations" => nil
-      }
+    issue := Issue fromNode: #{
+      "id" => "x",
+      "description" => nil,
+      "state" => nil,
+      "labels" => nil,
+      "inverseRelations" => nil
+    }
     self assert: issue description equals: nil
     self assert: issue state equals: nil
     self assert: issue labels equals: #()

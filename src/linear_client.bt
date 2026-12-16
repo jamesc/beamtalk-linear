@@ -25,8 +25,8 @@ typed Value subclass: LinearClient
 
   /// Creates a LinearClient from explicit endpoint, API key, and project slug.
   class endpoint: endpoint :: String
-    apiKey: key :: String
-    projectSlug: slug :: String -> LinearClient =>
+      apiKey: key :: String
+      projectSlug: slug :: String -> LinearClient =>
     self new: #{#endpoint => endpoint, #apiKey => key, #projectSlug => slug, #timeout => 30000}
 
   // --- Error helpers ---
@@ -62,9 +62,8 @@ typed Value subclass: LinearClient
         #timeout => self.timeout
       }
 
-    (httpResult mapError: [:e | LinearError apiRequest: e displayString]) andThen: [:resp |
-      self parseResponse: resp
-    ]
+    (httpResult mapError: [:e | LinearError apiRequest: e displayString])
+      andThen: [:resp | self parseResponse: resp]
 
   parseResponse: resp :: HTTPResponse -> Result(Dictionary, LinearError) =>
     resp ok ifFalse: [
@@ -100,8 +99,8 @@ typed Value subclass: LinearClient
     self fetchAllPages: activeStates cursor: nil accumulated: #()
 
   fetchAllPages: activeStates :: List(String)
-    cursor: cursor :: Integer | Nil
-    accumulated: acc :: List(Issue) -> Result(List(Issue)) =>
+      cursor: cursor :: Integer | Nil
+      accumulated: acc :: List(Issue) -> Result(List(Issue)) =>
     vars := self candidateVars: activeStates cursor: cursor
     (self query: self candidateQuery variables: vars) andThen: [:data |
       issues := data at: "issues" ifAbsent: [nil]
@@ -153,10 +152,9 @@ typed Value subclass: LinearClient
     stateNames isEmpty ifTrue: [^Result ok: #()]
     (self
       query: self terminalQuery
-      variables: #{"projectSlug" => self.projectSlug, "states" => stateNames})
-      map: [:data |
-        LinearClient issuesFromTerminalData: data
-      ]
+      variables: #{"projectSlug" => self.projectSlug, "states" => stateNames}
+    )
+      map: [:data | LinearClient issuesFromTerminalData: data]
 
   terminalQuery -> String =>
     "query($projectSlug: String!, $states: [String!]!) \{\n      issues(\n        filter: \{\n          project: \{ slugId: \{ eq: $projectSlug } },\n          state: \{ name: \{ in: $states } }\n        },\n        first: 250\n      ) \{\n        nodes \{\n          id identifier title\n          state \{ name }\n        }\n      }\n    }"
