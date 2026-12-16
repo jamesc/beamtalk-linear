@@ -5,28 +5,17 @@
 TestCase subclass: IssueJsonTest
 
   testIssueRefAsJson =>
-    ref := IssueRef
-      id: "r1"
-      identifier: "BT-1"
-      state: "Done"
-    self assert: ref asJson equals: #{
-      "id" => "r1",
-      "identifier" => "BT-1",
-      "state" => "Done"
-    }
+    ref := IssueRef id: "r1" identifier: "BT-1" state: "Done"
+    self assert: ref asJson equals: #{"id" => "r1", "identifier" => "BT-1", "state" => "Done"}
 
   testIssueRefGenerate =>
-    ref := IssueRef
-      id: "r1"
-      identifier: "BT-1"
-      state: nil
-    self assert: (Json generate: ref) equals: "\{""id"":""r1"",""identifier"":""BT-1"",""state"":null}"
+    ref := IssueRef id: "r1" identifier: "BT-1" state: nil
+    self
+      assert: (Json generate: ref)
+      equals: "\{""id"":""r1"",""identifier"":""BT-1"",""state"":null}"
 
   testIssueAsJsonKeysAndValues =>
-    blocker := IssueRef
-      id: "r1"
-      identifier: "BT-1"
-      state: "Todo"
+    blocker := IssueRef id: "r1" identifier: "BT-1" state: "Todo"
     issue := Issue
       new: #{
         #id => "i1",
@@ -55,9 +44,9 @@ TestCase subclass: IssueJsonTest
     self assert: (json at: "labels") equals: #("a", "b")
     self assert: (json at: "created_at") equals: "c"
     self assert: (json at: "updated_at") equals: "u"
-    self assert: ((json at: "blocked_by") collect: [:b |
-      b asJson
-    ]) equals: #(#{"id" => "r1", "identifier" => "BT-1", "state" => "Todo"})
+    self
+      assert: ((json at: "blocked_by") collect: [:b | b asJson])
+      equals: #(#{"id" => "r1", "identifier" => "BT-1", "state" => "Todo"})
 
   testIssueDefaultsAsJson =>
     json := Issue new asJson
@@ -74,10 +63,7 @@ TestCase subclass: IssueJsonTest
         #identifier => "BT-2",
         #priority => 1,
         #labels => #("a"),
-        #blockedBy => #(IssueRef
-          id: "r"
-          identifier: "BT-1"
-          state: "Done")
+        #blockedBy => #(IssueRef id: "r" identifier: "BT-1" state: "Done")
       }
     self assert: (Json generate: issue asJson) equals: (Json generate: issue)
 
@@ -93,11 +79,10 @@ TestCase subclass: IssueJsonTest
         #branchName => "b",
         #url => "u",
         #labels => #("a", "b"),
-        #blockedBy => #(IssueRef
-          id: "r1"
-          identifier: "BT-1"
-          state: "Todo"),
+        #blockedBy => #(IssueRef id: "r1" identifier: "BT-1" state: "Todo"),
         #createdAt => "c",
         #updatedAt => "d"
       }
-    self assert: (Json generate: issue) equals: "\{""blocked_by"":[\{""id"":""r1"",""identifier"":""BT-1"",""state"":""Todo""}],""branch_name"":""b"",""created_at"":""c"",""description"":""D"",""id"":""i1"",""identifier"":""BT-2"",""labels"":[""a"",""b""],""priority"":2,""state"":""S"",""title"":""T"",""updated_at"":""d"",""url"":""u""}"
+    self
+      assert: (Json generate: issue)
+      equals: "\{""blocked_by"":[\{""id"":""r1"",""identifier"":""BT-1"",""state"":""Todo""}],""branch_name"":""b"",""created_at"":""c"",""description"":""D"",""id"":""i1"",""identifier"":""BT-2"",""labels"":[""a"",""b""],""priority"":2,""state"":""S"",""title"":""T"",""updated_at"":""d"",""url"":""u""}"

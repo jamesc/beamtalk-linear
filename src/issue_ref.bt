@@ -22,7 +22,4 @@ typed Value subclass: IssueRef
 
   /// Wire-format schema (JsonMappable, BT-2819): keys match field names.
   class jsonMapping -> JsonMapping =>
-    JsonMapping new
-      |> mapField: #id
-      |> mapField: #identifier
-      |> mapField: #state
+    JsonMapping new |> mapField: #id |> mapField: #identifier |> mapField: #state

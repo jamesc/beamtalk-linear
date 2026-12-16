@@ -40,10 +40,7 @@ TestCase subclass: LinearClientTest
 
   testGraphqlResultNullErrorsIsAbsent =>
     client := LinearClient new
-    result := client graphqlResult: #{
-      "errors" => nil,
-      "data" => #{"ok" => true}
-    }
+    result := client graphqlResult: #{"errors" => nil, "data" => #{"ok" => true}}
     self assert: result isOk
     self assert: (result unwrap at: "ok") equals: true
 
@@ -55,9 +52,9 @@ TestCase subclass: LinearClientTest
   testGraphqlResultMissingData =>
     client := LinearClient new
     self assert: (LinearClient errorKind: (client graphqlResult: #{})) equals: "unknown_payload"
-    self assert: (LinearClient errorKind: (client graphqlResult: #{
-      "data" => nil
-    })) equals: "unknown_payload"
+    self
+      assert: (LinearClient errorKind: (client graphqlResult: #{"data" => nil}))
+      equals: "unknown_payload"
 
   testErrorKindForLinearError =>
     err := Result error: (LinearError apiRequest: "timeout")
@@ -77,20 +74,15 @@ TestCase subclass: LinearClientTest
     self assert: (LinearClient issuesFromTerminalData: #{}) equals: #()
 
   testIssuesFromTerminalDataEmptyNodes =>
-    self assert: (LinearClient issuesFromTerminalData: #{
-      "issues" => #{"nodes" => #()}
-    }) equals: #()
+    self assert: (LinearClient issuesFromTerminalData: #{"issues" => #{"nodes" => #()}}) equals: #()
 
   testIssuesFromTerminalDataMapsNodes =>
     issues := LinearClient
       issuesFromTerminalData: #{
         "issues" => #{
-          "nodes" => #(#{
-            "id" => "i1",
-            "identifier" => "BT-1",
-            "title" => "T",
-            "state" => #{"name" => "Done"}
-          })
+          "nodes" => #(
+            #{"id" => "i1", "identifier" => "BT-1", "title" => "T", "state" => #{"name" => "Done"}}
+          )
         }
       }
     self assert: issues size equals: 1
@@ -104,10 +96,8 @@ TestCase subclass: LinearClientTest
   // records it as a String across the BT-4170 flip.
   testParseResponseApiStatusConvertsBinaryBody =>
     client := LinearClient new
-    resp := HTTPResponse new: #{
-      #status => 500,
-      #body => Binary fromBytes: #(69, 114, 114, 111, 114)
-    }
+    resp := HTTPResponse
+      new: #{#status => 500, #body => Binary fromBytes: #(69, 114, 114, 111, 114)}
     result := client parseResponse: resp
     self assert: result isError
     err := result error
@@ -119,10 +109,7 @@ TestCase subclass: LinearClientTest
   // not a doesNotUnderstand: on `at:ifAbsent:`.
   testParseResponseRejectsNonObjectJsonBody =>
     client := LinearClient new
-    resp := HTTPResponse new: #{
-      #status => 200,
-      #body => Binary fromBytes: "[1,2,3]" toBytes
-    }
+    resp := HTTPResponse new: #{#status => 200, #body => Binary fromBytes: "[1,2,3]" toBytes}
     result := client parseResponse: resp
     self assert: result isError
     self assert: (LinearClient errorKind: result) equals: "unknown_payload"
@@ -172,21 +159,20 @@ TestCase subclass: LinearClientTest
       "title" => "T",
       "state" => #{"name" => "Todo"},
       "inverseRelations" => #{
-        "nodes" => #(#{
-          "type" => "blocks",
-          "relatedIssue" => #{
-            "id" => "y",
-            "identifier" => "Y-1",
-            "state" => #{"name" => "In Progress"}
+        "nodes" => #(
+          #{
+            "type" => "blocks",
+            "relatedIssue" => #{
+              "id" => "y",
+              "identifier" => "Y-1",
+              "state" => #{"name" => "In Progress"}
+            }
+          },
+          #{
+            "type" => "related",
+            "relatedIssue" => #{"id" => "z", "identifier" => "Z-1", "state" => #{"name" => "Done"}}
           }
-        }, #{
-          "type" => "related",
-          "relatedIssue" => #{
-            "id" => "z",
-            "identifier" => "Z-1",
-            "state" => #{"name" => "Done"}
-          }
-        })
+        )
       }
     }
     issue := Issue fromNode: node
@@ -237,18 +223,9 @@ TestCase subclass: LinearClientTest
     self assert: issue state equals: nil
     self assert: issue labels equals: #()
     self assert: issue blockedBy equals: #()
-    self assert: (Issue fromNode: #{
-      "id" => "x",
-      "state" => #{}
-    }) state equals: nil
-    self assert: (IssueRef fromNode: #{
-      "id" => "y",
-      "state" => nil
-    }) state equals: nil
-    self assert: (IssueRef fromNode: #{
-      "id" => "y",
-      "state" => #{}
-    }) state equals: nil
+    self assert: (Issue fromNode: #{"id" => "x", "state" => #{}}) state equals: nil
+    self assert: (IssueRef fromNode: #{"id" => "y", "state" => nil}) state equals: nil
+    self assert: (IssueRef fromNode: #{"id" => "y", "state" => #{}}) state equals: nil
 
   testFetchCandidateIssuesEmptyStates =>
     client := LinearClient new

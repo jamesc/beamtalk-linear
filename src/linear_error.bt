@@ -20,5 +20,4 @@ typed TaggedError subclass: LinearError
   class graphqlErrors: errors :: List data: data :: Dictionary | Nil -> LinearError =>
     self new: #{#kind => "graphql_errors", #errors => errors, #data => data}
 
-  class missingEndCursor -> LinearError =>
-    self new: #{#kind => "missing_end_cursor"}
+  class missingEndCursor -> LinearError => self new: #{#kind => "missing_end_cursor"}

@@ -68,9 +68,7 @@ typed Value subclass: Issue
     nodes := relationsObj at: "nodes" ifAbsent: [#()]
     // Only include inverse relations of type "blocks"
     blockers := nodes select: [:r | (r at: "type" ifAbsent: [""]) == "blocks"]
-    blockers collect: [:r |
-      IssueRef fromNode: (r at: "relatedIssue" ifAbsent: [#{}])
-    ]
+    blockers collect: [:r | IssueRef fromNode: (r at: "relatedIssue" ifAbsent: [#{}])]
 
   /// Wire-format schema (JsonMappable, BT-2819): camelCase fields map to
   /// snake_case keys. `asJson` is derived and still answers a Dictionary, so

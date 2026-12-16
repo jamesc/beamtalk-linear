@@ -12,9 +12,9 @@ TestCase subclass: LinearClientIntegrationTest
   setUp =>
     token := System getEnv: "LINEAR_API_TOKEN"
     found := token isNil not
-    c := found ifTrue: [
-      LinearClient new: #{#apiKey => token, #projectSlug => "c3c0717a652a"}
-    ] ifFalse: [nil]
+    c := found
+      ifTrue: [LinearClient new: #{#apiKey => token, #projectSlug => "c3c0717a652a"}]
+      ifFalse: [nil]
     (self withHasToken: found) withClient: c
 
   // --- Candidate fetch ---
@@ -40,22 +40,20 @@ TestCase subclass: LinearClientIntegrationTest
     self.hasToken ifFalse: [^self skip: "LINEAR_API_TOKEN not set"]
     result := self.client fetchCandidateIssues: #("Todo")
     issues := self assertOk: result
-    issues
-      do: [:issue |
-        labels := issue labels
-        labels do: [:label | self assert: label equals: label lowercase]
-      ]
+    issues do: [:issue |
+      labels := issue labels
+      labels do: [:label | self assert: label equals: label lowercase]
+    ]
 
   testCandidateBlockersNormalized =>
     self.hasToken ifFalse: [^self skip: "LINEAR_API_TOKEN not set"]
     result := self.client fetchCandidateIssues: #("Todo")
     issues := self assertOk: result
     // blockers should be a list (possibly empty) for every issue
-    issues
-      do: [:issue |
-        blockers := issue blockedBy
-        self assert: (blockers isKindOf: List)
-      ]
+    issues do: [:issue |
+      blockers := issue blockedBy
+      self assert: (blockers isKindOf: List)
+    ]
 
   testEmptyStatesReturnsEmpty =>
     self.hasToken ifFalse: [^self skip: "LINEAR_API_TOKEN not set"]
@@ -95,11 +93,8 @@ TestCase subclass: LinearClientIntegrationTest
   // --- Error handling ---
   testInvalidApiKeyReturnsError =>
     self.hasToken ifFalse: [^self skip: "No connectivity"]
-    badClient := LinearClient new: #{
-      #apiKey => "invalid_token",
-      #projectSlug => "c3c0717a652a"
-    }
-    result := [
-      badClient fetchCandidateIssues: #("Todo")
-    ] on: Error do: [:e | Result error: e message]
+    badClient := LinearClient new: #{#apiKey => "invalid_token", #projectSlug => "c3c0717a652a"}
+    result := [badClient fetchCandidateIssues: #("Todo")]
+      on: Error
+      do: [:e | Result error: e message]
     self assert: result isError
