@@ -94,13 +94,13 @@ typed Value subclass: LinearClient
   // --- Candidate issue fetch (BT-1376) ---
 
   /// Fetches all issues in active states for the configured project, with pagination.
-  fetchCandidateIssues: activeStates :: List(String) -> Result(List(Issue)) =>
+  fetchCandidateIssues: activeStates :: List(String) -> Result(List(Issue), LinearError) =>
     activeStates isEmpty ifTrue: [^Result ok: #()]
     self fetchAllPages: activeStates cursor: nil accumulated: #()
 
   fetchAllPages: activeStates :: List(String)
       cursor: cursor :: Integer | Nil
-      accumulated: acc :: List(Issue) -> Result(List(Issue)) =>
+      accumulated: acc :: List(Issue) -> Result(List(Issue), LinearError) =>
     vars := self candidateVars: activeStates cursor: cursor
     (self query: self candidateQuery variables: vars) andThen: [:data |
       issues := data at: "issues" ifAbsent: [nil]
