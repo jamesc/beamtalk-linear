@@ -14,7 +14,7 @@ Add the dependency to your `beamtalk.toml`:
 
 ```toml
 [dependencies]
-linear = "0.1.0"
+linear = "0.1.5"
 ```
 
 Then run:
@@ -22,6 +22,8 @@ Then run:
 ```bash
 beamtalk build
 ```
+
+It needs Beamtalk 0.10.0 or later.
 
 ## Usage
 
